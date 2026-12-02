@@ -14,7 +14,10 @@ import org.springframework.security.authentication.dao.DaoAuthenticationProvider
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository;
+import org.springframework.security.oauth2.client.oidc.web.logout.OidcClientInitiatedLogoutSuccessHandler;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.logout.LogoutSuccessHandler;
 
 @Configuration
 @Profile("jpa")
@@ -36,7 +39,8 @@ public class JpaSecurityConfig {
     @Order(2)
     SecurityFilterChain securityFilterChain(
             HttpSecurity http,
-            OAuth2SecurityConfig oauth2SecurityConfig)
+            OAuth2SecurityConfig oauth2SecurityConfig,
+            ClientRegistrationRepository clientRegistrationRepository)
             throws Exception {
 
         http
@@ -46,11 +50,29 @@ public class JpaSecurityConfig {
                 .anyRequest().authenticated()
             )
             .formLogin(form -> form.permitAll())
-            .logout(logout -> logout.permitAll());
+            .logout(logout -> logout
+                .logoutUrl("/logout")
+                .invalidateHttpSession(true)
+                .clearAuthentication(true)
+                .deleteCookies("JSESSIONID")
+                .logoutSuccessHandler(oidcLogoutSuccessHandler( clientRegistrationRepository))
+            );
 
         oauth2SecurityConfig.configure(http);
 
         return http.build();
+    }
+
+    private LogoutSuccessHandler oidcLogoutSuccessHandler(
+            ClientRegistrationRepository clientRegistrationRepository) {
+
+        OidcClientInitiatedLogoutSuccessHandler handler =
+                new OidcClientInitiatedLogoutSuccessHandler(
+                        clientRegistrationRepository);
+
+        handler.setPostLogoutRedirectUri("{baseUrl}/");
+
+        return handler;
     }
 
     @Bean
@@ -64,7 +86,7 @@ public class JpaSecurityConfig {
             PasswordEncoder passwordEncoder) {
 
         DaoAuthenticationProvider provider =
-            new DaoAuthenticationProvider(userDetailsService);
+                new DaoAuthenticationProvider(userDetailsService);
 
         provider.setPasswordEncoder(passwordEncoder);
 
