@@ -3,26 +3,31 @@
 <html lang="de" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>SecurityDemoBE</title>
 </head>
 <body>
 
     <h1>SecurityDemoBE</h1>
+    <h2>Spring Security Demonstration</h2>
 
-    <h2>Spring Security</h2>
+    <hr>
 
-    <p>
-        Anmeldung erfolgreich.
-    </p>
+    <section>
+        <h3>Lokale Anmeldung</h3>
+        <p>Anmeldung mit lokalem Benutzerkonto über JPA.</p>
+        <a th:href="@{/login}">Mit lokalem Benutzerkonto anmelden</a>
+    </section>
 
-    <p>
-        Angemeldeter Benutzer:
-        <strong th:text="${username}"></strong>
-    </p>
+    <hr>
 
-    <form th:action="@{/logout}" method="post">
-        <button type="submit">Abmelden</button>
-    </form>
+    <section>
+        <h3>Keycloak Anmeldung</h3>
+        <p>Anmeldung über OAuth2 / OpenID Connect.</p>
+        <a th:href="@{/oauth2/authorization/keycloak}">
+            Mit Keycloak anmelden
+        </a>
+    </section>
 
 </body>
 </html>

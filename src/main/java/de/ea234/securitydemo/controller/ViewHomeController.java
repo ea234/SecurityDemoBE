@@ -7,10 +7,10 @@ import org.springframework.ui.Model;
 
 import java.security.Principal;
 
-@Controller
+//@Controller
 public class ViewHomeController {
 
-    @GetMapping("/")
+  //  @GetMapping("/")
     public String home(Model model, Principal principal) {
 
         model.addAttribute("username", principal.getName());

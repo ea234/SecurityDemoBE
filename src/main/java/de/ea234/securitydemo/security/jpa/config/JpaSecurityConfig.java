@@ -45,11 +45,15 @@ public class JpaSecurityConfig {
 
         http
             .authorizeHttpRequests(auth -> auth
+                .requestMatchers("/", "/error").permitAll()
                 .requestMatchers("/api/security/test/admin")
                     .hasRole("ADMIN")
                 .anyRequest().authenticated()
             )
-            .formLogin(form -> form.permitAll())
+            .formLogin(form -> form
+                .defaultSuccessUrl("/dashboard", true)
+                .permitAll()
+            )            
             .logout(logout -> logout
                 .logoutUrl("/logout")
                 .invalidateHttpSession(true)

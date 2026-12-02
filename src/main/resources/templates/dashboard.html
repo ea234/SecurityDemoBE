@@ -1,0 +1,50 @@
+
+<!DOCTYPE html>
+<html lang="de" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>SecurityDemoBE - Dashboard</title>
+</head>
+<body>
+
+    <h1>SecurityDemoBE</h1>
+    <h2>Benutzer-Dashboard</h2>
+
+    <hr>
+
+    <h3>Anmeldung</h3>
+
+    <p>
+        Benutzername:
+        <strong th:text="${username}"></strong>
+    </p>
+
+    <p>
+        Authentifizierungsverfahren:
+        <strong th:text="${authenticationType}"></strong>
+    </p>
+
+    <hr>
+
+    <h3>Berechtigungen</h3>
+
+    <ul>
+        <li th:each="authority : ${authorities}"
+            th:text="${authority}">
+        </li>
+    </ul>
+
+    <hr>
+
+    <form th:action="@{/logout}" method="post">
+        <button type="submit">Abmelden</button>
+    </form>
+
+    <p>
+        <a th:href="@{/}">Zur Startseite</a>
+    </p>
+
+</body>
+</html>
