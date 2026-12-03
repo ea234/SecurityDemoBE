@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="de" xmlns:th="http://www.thymeleaf.org">
 
@@ -13,64 +12,316 @@
 
 <body>
 
-    <header>
-        <h1>SecurityDemoBE</h1>
-        <p>Benutzer-Dashboard</p>
-    </header>
+<header>
+    <h1>SecurityDemoBE</h1>
+    <p>Benutzer-Dashboard</p>
+</header>
 
-    <main>
+<main>
+
+    <section class="intro">
+        <h2>Benutzer-Dashboard</h2>
+        <p>Authentifizierungs- und Benutzerinformationen</p>
+    </section>
+
+    <!-- Allgemeine Informationen -->
+
+    <section class="dashboard-grid">
+
+        <article class="dashboard-card">
+            <h3>Authentifizierung</h3>
+
+            <div class="info-row">
+                <span>Benutzername</span>
+                <strong th:text="${username}">Benutzer</strong>
+            </div>
+
+            <div class="info-row">
+                <span>Authentifizierungsverfahren</span>
+                <strong th:text="${authenticationType}">JPA</strong>
+            </div>
+
+            <div class="info-row" th:if="${isOidc}">
+                <span>Provider / Registration-ID</span>
+                <strong th:text="${registrationId != null ? registrationId : 'Nicht verfügbar'}">
+                    keycloak
+                </strong>
+            </div>
+        </article>
+
+        <article class="dashboard-card">
+            <h3>Spring-Security-Berechtigungen</h3>
+
+            <ul class="authority-list"
+                th:if="${authorities != null and !authorities.isEmpty()}">
+
+                <li th:each="authority : ${authorities}"
+                    th:text="${authority}">
+                    ROLE_USER
+                </li>
+            </ul>
+
+            <p th:if="${authorities == null or authorities.isEmpty()}">
+                Keine Berechtigungen vorhanden.
+            </p>
+        </article>
+
+    </section>
+
+
+    <!-- ========================================= -->
+    <!-- JPA / LOKALE ANMELDUNG -->
+    <!-- ========================================= -->
+
+    <section th:if="${isJpa}">
 
         <section class="intro">
-            <h2>Willkommen!</h2>
-            <p>Du bist erfolgreich angemeldet.</p>
+            <h2>Lokale Benutzerverwaltung</h2>
+            <p>Benutzerdaten aus der lokalen JPA-Datenbank</p>
         </section>
 
         <section class="dashboard-grid">
 
             <article class="dashboard-card">
-                <h3>Benutzerinformationen</h3>
+                <h3>Benutzerdaten</h3>
 
-                <div class="info-row">
-                    <span>Benutzername</span>
-                    <strong th:text="${username}">Benutzer</strong>
+                <div th:if="${jpaUser != null}">
+
+                    <div class="info-row">
+                        <span>Benutzer-ID</span>
+                        <strong th:text="${jpaUser['id']}">1</strong>
+                    </div>
+
+                    <div class="info-row">
+                        <span>Benutzername</span>
+                        <strong th:text="${jpaUser['username']}">admin</strong>
+                    </div>
+
+                    <div class="info-row">
+                        <span>Account aktiviert</span>
+                        <strong th:text="${jpaUser['enable'] ? 'Ja' : 'Nein'}">
+                            Ja
+                        </strong>
+                    </div>
+
+                    <div class="info-row">
+                        <span>Account gesperrt</span>
+                        <strong th:text="${jpaUser['locked'] ? 'Ja' : 'Nein'}">
+                            Nein
+                        </strong>
+                    </div>
+
+                    <div class="info-row">
+                        <span>Account nicht abgelaufen</span>
+                        <strong th:text="${jpaUser['accountNonExpired'] ? 'Ja' : 'Nein'}">
+                            Ja
+                        </strong>
+                    </div>
+
+                    <div class="info-row">
+                        <span>Account nicht gesperrt</span>
+                        <strong th:text="${jpaUser['accountNonLocked'] ? 'Ja' : 'Nein'}">
+                            Ja
+                        </strong>
+                    </div>
+
+                    <div class="info-row">
+                        <span>Zugangsdaten nicht abgelaufen</span>
+                        <strong th:text="${jpaUser['credentialsNonExpired'] ? 'Ja' : 'Nein'}">
+                            Ja
+                        </strong>
+                    </div>
+
+                    <div class="info-row">
+                        <span>Spring-Security-Status</span>
+                        <strong th:text="${jpaUser['enabled'] ? 'Aktiviert' : 'Deaktiviert'}">
+                            Aktiviert
+                        </strong>
+                    </div>
+
                 </div>
 
-                <div class="info-row">
-                    <span>Authentifizierungsverfahren</span>
-                    <strong th:text="${authenticationType}">JPA</strong>
-                </div>
+                <p th:if="${jpaUser == null}">
+                    Keine lokalen Benutzerdaten gefunden.
+                </p>
             </article>
 
-            <article class="dashboard-card">
-                <h3>Berechtigungen</h3>
 
-                <ul class="authority-list">
-                    <li th:each="authority : ${authorities}"
+            <article class="dashboard-card">
+                <h3>Lokale Authorities</h3>
+
+                <div th:if="${jpaAuthorities != null and !jpaAuthorities.isEmpty()}">
+
+                    <div class="info-row"
+                         th:each="authority : ${jpaAuthorities}">
+
+                        <span>
+                            Authority-ID:
+                            <strong th:text="${authority['id']}">1</strong>
+                        </span>
+
+                        <strong th:text="${authority['authority']}">
+                            ROLE_USER
+                        </strong>
+
+                    </div>
+
+                </div>
+
+                <p th:if="${jpaAuthorities == null or jpaAuthorities.isEmpty()}">
+                    Keine lokalen Authorities vorhanden.
+                </p>
+            </article>
+
+        </section>
+
+    </section>
+
+
+    <!-- ========================================= -->
+    <!-- KEYCLOAK / OPENID CONNECT -->
+    <!-- ========================================= -->
+
+    <section th:if="${isOidc}">
+
+        <section class="intro">
+            <h2>OpenID Connect</h2>
+            <p>Benutzerinformationen vom externen Identity Provider</p>
+        </section>
+
+
+        <!-- OIDC CLAIMS -->
+
+        <section class="dashboard-grid">
+
+            <article class="dashboard-card">
+                <h3>OIDC Claims</h3>
+
+                <div th:if="${oidcClaims != null and !oidcClaims.isEmpty()}">
+
+                    <div class="info-row"
+                         th:each="claim : ${oidcClaims}">
+
+                        <span th:text="${claim.key}">
+                            preferred_username
+                        </span>
+
+                        <strong th:text="${claim.value}">
+                            admin
+                        </strong>
+
+                    </div>
+
+                </div>
+
+                <p th:if="${oidcClaims == null or oidcClaims.isEmpty()}">
+                    Keine OIDC-Claims vorhanden.
+                </p>
+
+            </article>
+
+
+            <!-- OIDC AUTHORITIES -->
+
+            <article class="dashboard-card">
+                <h3>OIDC Authorities</h3>
+
+                <ul class="authority-list"
+                    th:if="${oidcAuthorities != null and !oidcAuthorities.isEmpty()}">
+
+                    <li th:each="authority : ${oidcAuthorities}"
                         th:text="${authority}">
                         ROLE_USER
                     </li>
+
                 </ul>
+
+                <p th:if="${oidcAuthorities == null or oidcAuthorities.isEmpty()}">
+                    Keine OIDC-Authorities vorhanden.
+                </p>
+
+            </article>
+
+
+            <!-- KEYCLOAK REALM ROLES -->
+
+            <article class="dashboard-card">
+                <h3>Keycloak Realm-Rollen</h3>
+
+                <ul class="authority-list"
+                    th:if="${realmRoles != null and !realmRoles.isEmpty()}">
+
+                    <li th:each="role : ${realmRoles}"
+                        th:text="${role}">
+                        USER
+                    </li>
+
+                </ul>
+
+                <p th:if="${realmRoles == null or realmRoles.isEmpty()}">
+                    Keine Realm-Rollen vorhanden.
+                </p>
+
+            </article>
+
+
+            <!-- LOKALE OAUTH2 BENUTZERDATEN -->
+
+            <article class="dashboard-card">
+                <h3>Lokale OAuth2-Benutzerdaten</h3>
+
+                <div th:if="${oauth2User != null}">
+
+                    <div class="info-row"
+                         th:each="entry : ${oauth2User}"
+                         th:if="${entry.value != null}">
+
+                        <span th:text="${entry.key}">
+                            provider
+                        </span>
+
+                        <strong th:text="${entry.value}">
+                            KEYCLOAK
+                        </strong>
+
+                    </div>
+
+                </div>
+
+                <p th:if="${oauth2User == null}">
+                    Kein lokaler OAuth2-Datensatz gefunden.
+                </p>
+
             </article>
 
         </section>
 
-        <section class="dashboard-actions">
-            <form th:action="@{/logout}" method="post">
-                <button type="submit" class="logout-button">
-                    Abmelden
-                </button>
-            </form>
+    </section>
 
-            <a class="secondary-button" th:href="@{/}">
-                Zur Startseite
-            </a>
-        </section>
 
-    </main>
+    <!-- ========================================= -->
+    <!-- NAVIGATION -->
+    <!-- ========================================= -->
 
-    <footer>
-        SecurityDemoBE – Spring Boot 4 / Spring Security 7
-    </footer>
+    <section class="dashboard-actions">
+
+        <form th:action="@{/logout}" method="post">
+            <button type="submit" class="logout-button">
+                Abmelden
+            </button>
+        </form>
+
+        <a class="secondary-button" th:href="@{/}">
+            Zur Startseite
+        </a>
+
+    </section>
+
+</main>
+
+<footer>
+    SecurityDemoBE – Spring Boot 4 / Spring Security 7
+</footer>
 
 </body>
 </html>
