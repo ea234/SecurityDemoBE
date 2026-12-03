@@ -1,0 +1,62 @@
+
+<!DOCTYPE html>
+<html lang="de" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>SecurityDemoBE - JPA Login</title>
+
+    <link rel="stylesheet" th:href="@{/css/global.css}">
+    
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1>SecurityDemoBE</h1>
+        <h2>Lokale Anmeldung</h2>
+
+        <hr>
+        
+        <form th:action="@{/login}" method="post">
+
+            <label for="username">Benutzername</label>
+            <input
+                type="text"
+                id="username"
+                name="username"
+                placeholder="Benutzername eingeben"
+                required
+                autofocus>
+
+            <label for="password">Passwort</label>
+            <input
+                type="password"
+                id="password"
+                name="password"
+                placeholder="Passwort eingeben"
+                required>
+
+            <button type="submit">Anmelden</button>
+
+        </form>
+
+        <p th:if="${param.error}" style="color: red;">
+            Benutzername oder Passwort ist falsch.
+        </p>
+
+        <p th:if="${param.logout}">
+            Du wurdest erfolgreich abgemeldet.
+        </p>
+
+        <hr>
+
+        <a th:href="@{/}">Zurück zur Startseite</a>
+
+    </div>
+
+</body>
+</html>

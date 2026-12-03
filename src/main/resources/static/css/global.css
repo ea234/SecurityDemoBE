@@ -1,0 +1,268 @@
+
+/* =========================================
+   GLOBAL
+   ========================================= */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    background: #f1f4f8;
+    color: #263445;
+    line-height: 1.6;
+}
+
+/* =========================================
+   HEADER
+   ========================================= */
+
+header {
+    background: #24364b;
+    color: white;
+    padding: 35px 20px;
+    text-align: center;
+}
+
+header h1 {
+    margin: 0 0 10px;
+    font-size: 30px;
+}
+
+header p {
+    margin: 0;
+    color: #d3dce7;
+}
+
+/* =========================================
+   MAIN CONTENT
+   ========================================= */
+
+main {
+    width: 90%;
+    max-width: 1000px;
+    margin: 45px auto;
+}
+
+.intro {
+    text-align: center;
+    margin-bottom: 35px;
+}
+
+.intro h2 {
+    font-size: 25px;
+    color: #28527a;
+}
+
+.intro p {
+    color: #667085;
+}
+
+/* =========================================
+   CARDS
+   ========================================= */
+
+.login-container,
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 25px;
+}
+
+.login-card,
+.dashboard-card {
+    background: white;
+    border: 1px solid #dce2e9;
+    border-radius: 10px;
+    padding: 30px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.05);
+}
+
+.login-card h3,
+.dashboard-card h3 {
+    margin-top: 0;
+    font-size: 21px;
+    color: #24364b;
+}
+
+.login-card p {
+    min-height: 55px;
+    color: #667085;
+}
+
+/* =========================================
+   BUTTONS AND LINKS
+   ========================================= */
+
+.login-button,
+.secondary-button,
+button {
+    display: inline-block;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 6px;
+    background: #315d8a;
+    color: white;
+    font-size: 15px;
+    font-weight: bold;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.login-button {
+    display: block;
+    margin-top: 25px;
+}
+
+.login-button:hover,
+.secondary-button:hover,
+button:hover {
+    background: #24466b;
+    color: white;
+    text-decoration: none;
+}
+
+a {
+    color: #1769aa;
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+/* =========================================
+   FORMS
+   ========================================= */
+
+form {
+    margin: 0;
+}
+
+label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: bold;
+}
+
+input {
+    display: block;
+    width: 100%;
+    padding: 11px;
+    margin: 5px 0 18px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    font-size: 15px;
+}
+
+input:focus {
+    outline: none;
+    border-color: #315d8a;
+    box-shadow: 0 0 0 2px rgba(49, 93, 138, 0.15);
+}
+
+/* =========================================
+   DASHBOARD
+   ========================================= */
+
+.info-row {
+    display: flex;
+    flex-direction: column;
+    padding: 12px 0;
+    border-bottom: 1px solid #e5e9ef;
+}
+
+.info-row span {
+    color: #667085;
+    font-size: 14px;
+}
+
+.info-row strong {
+    color: #24364b;
+    overflow-wrap: anywhere;
+}
+
+.authority-list {
+    padding-left: 20px;
+}
+
+.authority-list li {
+    margin-bottom: 10px;
+    padding: 8px 12px;
+    background: #edf3f9;
+    border-radius: 5px;
+}
+
+.dashboard-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 15px;
+    margin-top: 30px;
+}
+
+.logout-button {
+    background: #b83232;
+}
+
+.logout-button:hover {
+    background: #8e2525;
+}
+
+/* =========================================
+   FOOTER
+   ========================================= */
+
+footer {
+    margin-top: 60px;
+    padding: 20px;
+    text-align: center;
+    color: #788493;
+    font-size: 13px;
+}
+
+/* =========================================
+   RESPONSIVE DESIGN
+   ========================================= */
+
+@media (max-width: 650px) {
+
+    main {
+        width: 92%;
+        margin: 25px auto;
+    }
+
+    .login-container,
+    .dashboard-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .login-card,
+    .dashboard-card {
+        padding: 22px;
+    }
+
+    .login-card p {
+        min-height: auto;
+    }
+
+    header h1 {
+        font-size: 25px;
+    }
+}
+
+/* Login container */
+
+.container {
+    width: 90%;
+    max-width: 500px;
+    margin: 45px auto;
+    padding: 30px;
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+}

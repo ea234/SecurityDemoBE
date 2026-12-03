@@ -44,16 +44,26 @@ public class JpaSecurityConfig {
             throws Exception {
 
         http
-            .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/", "/error").permitAll()
-                .requestMatchers("/api/security/test/admin")
-                    .hasRole("ADMIN")
-                .anyRequest().authenticated()
-            )
-            .formLogin(form -> form
+        .authorizeHttpRequests(auth -> auth
+            .requestMatchers(
+                "/",
+                "/error",
+                "/css/**",
+                "/js/**",
+                "/images/**",
+                "/favicon.ico"
+            ).permitAll()
+            .requestMatchers("/api/security/test/admin")
+                .hasRole("ADMIN")
+            .anyRequest().authenticated()
+        )
+        .formLogin(form -> form
+                .loginPage("/login")
+                .loginProcessingUrl("/login")
                 .defaultSuccessUrl("/dashboard", true)
+                .failureUrl("/login?error")
                 .permitAll()
-            )            
+            )
             .logout(logout -> logout
                 .logoutUrl("/logout")
                 .invalidateHttpSession(true)

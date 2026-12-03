@@ -1,50 +1,76 @@
 
 <!DOCTYPE html>
 <html lang="de" xmlns:th="http://www.thymeleaf.org">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
     <title>SecurityDemoBE - Dashboard</title>
+
+    <link rel="stylesheet" th:href="@{/css/global.css}">
 </head>
+
 <body>
 
-    <h1>SecurityDemoBE</h1>
-    <h2>Benutzer-Dashboard</h2>
+    <header>
+        <h1>SecurityDemoBE</h1>
+        <p>Benutzer-Dashboard</p>
+    </header>
 
-    <hr>
+    <main>
 
-    <h3>Anmeldung</h3>
+        <section class="intro">
+            <h2>Willkommen!</h2>
+            <p>Du bist erfolgreich angemeldet.</p>
+        </section>
 
-    <p>
-        Benutzername:
-        <strong th:text="${username}"></strong>
-    </p>
+        <section class="dashboard-grid">
 
-    <p>
-        Authentifizierungsverfahren:
-        <strong th:text="${authenticationType}"></strong>
-    </p>
+            <article class="dashboard-card">
+                <h3>Benutzerinformationen</h3>
 
-    <hr>
+                <div class="info-row">
+                    <span>Benutzername</span>
+                    <strong th:text="${username}">Benutzer</strong>
+                </div>
 
-    <h3>Berechtigungen</h3>
+                <div class="info-row">
+                    <span>Authentifizierungsverfahren</span>
+                    <strong th:text="${authenticationType}">JPA</strong>
+                </div>
+            </article>
 
-    <ul>
-        <li th:each="authority : ${authorities}"
-            th:text="${authority}">
-        </li>
-    </ul>
+            <article class="dashboard-card">
+                <h3>Berechtigungen</h3>
 
-    <hr>
+                <ul class="authority-list">
+                    <li th:each="authority : ${authorities}"
+                        th:text="${authority}">
+                        ROLE_USER
+                    </li>
+                </ul>
+            </article>
 
-    <form th:action="@{/logout}" method="post">
-        <button type="submit">Abmelden</button>
-    </form>
+        </section>
 
-    <p>
-        <a th:href="@{/}">Zur Startseite</a>
-    </p>
+        <section class="dashboard-actions">
+            <form th:action="@{/logout}" method="post">
+                <button type="submit" class="logout-button">
+                    Abmelden
+                </button>
+            </form>
+
+            <a class="secondary-button" th:href="@{/}">
+                Zur Startseite
+            </a>
+        </section>
+
+    </main>
+
+    <footer>
+        SecurityDemoBE – Spring Boot 4 / Spring Security 7
+    </footer>
 
 </body>
 </html>

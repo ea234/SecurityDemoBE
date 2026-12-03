@@ -16,14 +16,26 @@ public class OAuth2SecurityConfig {
     public OAuth2SecurityConfig(OAuth2UserService oauth2UserService) {
         this.oauth2UserService = oauth2UserService;
     }
-    
-    public void configure(HttpSecurity http) throws Exception {
 
-      http.oauth2Login(oauth2 -> oauth2
-          .defaultSuccessUrl("/dashboard", true)
-          .userInfoEndpoint(userInfo -> userInfo
-              .oidcUserService(oauth2UserService)
-          )
-      );
-  }    
+
+    public void configure(HttpSecurity http) throws Exception {
+    
+        http.oauth2Login(oauth2 -> oauth2
+            .loginPage("/")
+            .defaultSuccessUrl("/dashboard", true)
+            .userInfoEndpoint(userInfo -> userInfo
+                .oidcUserService(oauth2UserService)
+            )
+        );
+    }
+
+//    public void configure(HttpSecurity http) throws Exception {
+//
+//      http.oauth2Login(oauth2 -> oauth2
+//          .defaultSuccessUrl("/dashboard", true)
+//          .userInfoEndpoint(userInfo -> userInfo
+//              .oidcUserService(oauth2UserService)
+//          )
+//      );
+//  }    
 }
