@@ -1,33 +1,181 @@
 
 <!DOCTYPE html>
 <html lang="de" xmlns:th="http://www.thymeleaf.org">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>SecurityDemoBE</title>
+
+    <title>SecurityDemoBE - Spring Security</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, Helvetica, sans-serif;
+            background: #f1f4f8;
+            color: #263445;
+        }
+
+        header {
+            background: #24364b;
+            color: white;
+            padding: 35px 20px;
+            text-align: center;
+        }
+
+        header h1 {
+            margin: 0 0 10px;
+            font-size: 30px;
+        }
+
+        header p {
+            margin: 0;
+            color: #d3dce7;
+        }
+
+        main {
+            max-width: 1000px;
+            margin: 45px auto;
+            padding: 0 20px;
+        }
+
+        .intro {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .intro h2 {
+            font-size: 25px;
+        }
+
+        .intro p {
+            color: #667085;
+            line-height: 1.6;
+        }
+
+        .login-container {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 25px;
+        }
+
+        .login-card {
+            background: white;
+            border: 1px solid #dce2e9;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        .login-card h3 {
+            margin-top: 0;
+            font-size: 21px;
+            color: #24364b;
+        }
+
+        .login-card p {
+            min-height: 55px;
+            color: #667085;
+            line-height: 1.6;
+        }
+
+        .login-button {
+            display: block;
+            padding: 13px 18px;
+            margin-top: 25px;
+            text-align: center;
+            text-decoration: none;
+            background: #315d8a;
+            color: white;
+            border-radius: 6px;
+            font-weight: bold;
+        }
+
+        .login-button:hover {
+            background: #24466b;
+        }
+
+        footer {
+            margin-top: 60px;
+            padding: 20px;
+            text-align: center;
+            color: #788493;
+            font-size: 13px;
+        }
+
+        @media (max-width: 650px) {
+            .login-container {
+                grid-template-columns: 1fr;
+            }
+
+            .login-card p {
+                min-height: auto;
+            }
+        }
+    </style>
 </head>
+
 <body>
 
-    <h1>SecurityDemoBE</h1>
-    <h2>Spring Security Demonstration</h2>
+    <header>
+        <h1>SecurityDemoBE</h1>
+        <p>Spring Security Demonstrationsanwendung</p>
+    </header>
 
-    <hr>
+    <main>
 
-    <section>
-        <h3>Lokale Anmeldung</h3>
-        <p>Anmeldung mit lokalem Benutzerkonto über JPA.</p>
-        <a th:href="@{/login}">Mit lokalem Benutzerkonto anmelden</a>
-    </section>
+        <section class="intro">
+            <h2>Authentifizierung</h2>
 
-    <hr>
+            <p>
+                Diese Anwendung demonstriert unterschiedliche
+                Authentifizierungsverfahren mit Spring Security.
+                Für die Anmeldung stehen zwei Verfahren zur Verfügung.
+            </p>
+        </section>
 
-    <section>
-        <h3>Keycloak Anmeldung</h3>
-        <p>Anmeldung über OAuth2 / OpenID Connect.</p>
-        <a th:href="@{/oauth2/authorization/keycloak}">
-            Mit Keycloak anmelden
-        </a>
-    </section>
+        <section class="login-container">
+
+            <article class="login-card">
+                <h3>Lokale Anmeldung</h3>
+
+                <p>
+                    Authentifizierung über ein lokales Benutzerkonto.
+                    Die Benutzerverwaltung erfolgt über Spring Data JPA
+                    und einen eigenen UserDetailsService.
+                </p>
+
+                <a class="login-button" th:href="@{/login}">
+                    Anmeldung mit Benutzerkonto
+                </a>
+            </article>
+
+            <article class="login-card">
+                <h3>Keycloak / OpenID Connect</h3>
+
+                <p>
+                    Authentifizierung über einen externen Identity Provider.
+                    Die Anmeldung erfolgt über OAuth2 und
+                    OpenID Connect mit Keycloak.
+                </p>
+
+                <a class="login-button"
+                   th:href="@{/oauth2/authorization/keycloak}">
+                    Anmeldung über Keycloak
+                </a>
+            </article>
+
+        </section>
+
+    </main>
+
+    <footer>
+        SecurityDemoBE – Spring Boot 4 / Spring Security 7
+    </footer>
 
 </body>
 </html>
