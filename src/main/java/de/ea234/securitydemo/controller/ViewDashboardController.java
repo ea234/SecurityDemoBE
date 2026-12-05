@@ -33,6 +33,37 @@ public class ViewDashboardController
   private final OAuth2BenutzerRepository oauth2BenutzerRepository;
 
   /*
+   * 
+   * 
+            <div class="compact-row"><span>iss</span><strong th:text="${oidcClaims['iss']}"></strong><span class="info" data-tooltip="Issuer: Identifiziert den Aussteller des Tokens, also den Identity Provider.">ⓘ</span></div>
+            <div class="compact-row"><span>at_hash</span><strong th:text="${oidcClaims['at_hash']}"></strong><span class="info" data-tooltip="Access Token Hash: Hash-Wert des Access Tokens zur Integritätsprüfung.">ⓘ</span></div>
+            <div class="compact-row"><span>sub</span><strong th:text="${oidcClaims['sub']}"></strong><span class="info" data-tooltip="Subject: Eindeutige Benutzerkennung innerhalb des Issuers.">ⓘ</span></div>
+            <div class="compact-row"><span>nonce</span><strong th:text="${oidcClaims['nonce']}"></strong><span class="info" data-tooltip="Nonce: Einmaliger Wert zur Verknüpfung der Authentifizierungsanfrage mit dem ID Token.">ⓘ</span></div>
+            <div class="compact-row"><span>sid</span><strong th:text="${oidcClaims['sid']}"></strong><span class="info" data-tooltip="Session ID: Eindeutige Kennung der Benutzersitzung beim Identity Provider.">ⓘ</span></div>
+            <div class="compact-row"><span>aud</span><strong th:text="${oidcClaims['aud']}"></strong><span class="info" data-tooltip="Audience: Gibt an, für welchen Empfänger das Token bestimmt ist.">ⓘ</span></div>
+            <div class="compact-row"><span>exp</span><strong th:text="${oidcClaims['exp']}"></strong><span class="info" data-tooltip="Expiration Time: Zeitpunkt, ab dem das Token nicht mehr gültig ist (Unix Timestamp).">ⓘ</span></div>
+            <div class="compact-row"><span>typ</span><strong th:text="${oidcClaims['typ']}"></strong><span class="info" data-tooltip="Token Type: Kennzeichnet den Typ des Tokens.">ⓘ</span></div>
+            <div class="compact-row"><span>acr</span><strong th:text="${oidcClaims['acr']}"></strong><span class="info" data-tooltip="Authentication Context Class Reference: Beschreibt das erreichte Authentifizierungsniveau.">ⓘ</span></div>
+            <div class="compact-row"><span>azp</span><strong th:text="${oidcClaims['azp']}"></strong><span class="info" data-tooltip="Authorized Party: Client-ID des Clients, für den das Token ausgestellt wurde.">ⓘ</span></div>
+            <div class="compact-row"><span>auth_time</span><strong th:text="${oidcClaims['auth_time']}"></strong><span class="info" data-tooltip="Authentication Time: Zeitpunkt der ursprünglichen Benutzerauthentifizierung (Unix Timestamp).">ⓘ</span></div>
+            <div class="compact-row"><span>preferred_username</span><strong th:text="${oidcClaims['preferred_username']}"></strong><span class="info" data-tooltip="Bevorzugter Benutzername des Benutzers.">ⓘ</span></div>
+            <div class="compact-row"><span>name</span><strong th:text="${oidcClaims['name']}"></strong><span class="info" data-tooltip="Vollständiger Name des Benutzers.">ⓘ</span></div>
+            <div class="compact-row"><span>given_name</span><strong th:text="${oidcClaims['given_name']}"></strong><span class="info" data-tooltip="Vorname des Benutzers.">ⓘ</span></div>
+            <div class="compact-row"><span>family_name</span><strong th:text="${oidcClaims['family_name']}"></strong><span class="info" data-tooltip="Nachname des Benutzers.">ⓘ</span></div>
+            <div class="compact-row"><span>email</span><strong th:text="${oidcClaims['email']}"></strong><span class="info" data-tooltip="E-Mail-Adresse des Benutzers.">ⓘ</span></div>
+            <div class="compact-row"><span>email_verified</span><strong th:text="${oidcClaims['email_verified']}"></strong><span class="info" data-tooltip="Gibt an, ob die E-Mail-Adresse vom Identity Provider verifiziert wurde.">ⓘ</span></div>
+            <div class="compact-row"><span>iat</span><strong th:text="${oidcClaims['iat']}"></strong><span class="info" data-tooltip="Issued At: Zeitpunkt der Ausstellung des Tokens (Unix Timestamp).">ⓘ</span></div>
+            <div class="compact-row"><span>jti</span><strong th:text="${oidcClaims['jti']}"></strong><span class="info" data-tooltip="JWT ID: Eindeutige Kennung des Tokens.">ⓘ</span></div>
+            <div class="compact-row"><span>locale</span><strong th:text="${oidcClaims['locale']}"></strong><span class="info" data-tooltip="Bevorzugte Sprache bzw. Locale des Benutzers.">ⓘ</span></div>
+            <div class="compact-row"><span>zoneinfo</span><strong th:text="${oidcClaims['zoneinfo']}"></strong><span class="info" data-tooltip="Zeitzone des Benutzers, üblicherweise als IANA-Zeitzonenkennung.">ⓘ</span></div>
+            <div class="compact-row"><span>picture</span><strong th:text="${oidcClaims['picture']}"></strong><span class="info" data-tooltip="URL zu einem Profilbild des Benutzers.">ⓘ</span></div>
+            <div class="compact-row"><span>updated_at</span><strong th:text="${oidcClaims['updated_at']}"></strong><span class="info" data-tooltip="Zeitpunkt der letzten Aktualisierung der Benutzerinformationen (Unix Timestamp).">ⓘ</span></div>
+   * 
+   * 
+   * 
+   */
+  
+  /*
    * Claims, die nicht im Dashboard angezeigt werden.
    * Zugangsdaten und sicherheitsrelevante Protokollwerte
    * werden grundsätzlich ausgeschlossen.

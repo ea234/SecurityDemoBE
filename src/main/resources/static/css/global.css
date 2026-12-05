@@ -266,3 +266,36 @@ footer {
     border-radius: 10px;
     box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
 }
+
+
+
+.compact-row {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    gap: 12px;
+    align-items: start;
+    padding: 1px 1px;
+    border-bottom: 1px solid #edf0f3;
+    font-size: 16px;
+    line-height: 1.4;
+}
+
+.compact-row span {
+    color: #667085;
+    overflow-wrap: anywhere;
+}
+
+.compact-row strong {
+    color: #24364b;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+@media (max-width: 600px) {
+    .compact-row {
+        grid-template-columns: 38% minmax(0, 1fr);
+        gap: 8px;
+        font-size: 12px;
+    }
+}
