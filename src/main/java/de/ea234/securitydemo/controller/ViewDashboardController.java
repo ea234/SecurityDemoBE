@@ -24,341 +24,256 @@ import de.ea234.securitydemo.security.user.entity.Benutzer;
 import de.ea234.securitydemo.security.user.repository.BenutzerRepository;
 
 @Controller
-@Profile("jpa")
-public class ViewDashboardController {
+@Profile ( "jpa" )
+public class ViewDashboardController
+{
 
-    private final BenutzerRepository benutzerRepository;
-    private final OAuth2BenutzerRepository oauth2BenutzerRepository;
+  private final BenutzerRepository       benutzerRepository;
 
-    /*
-     * Claims, die nicht im Dashboard angezeigt werden.
-     * Zugangsdaten und sicherheitsrelevante Protokollwerte
-     * werden grundsätzlich ausgeschlossen.
-     */
-    private static final Set<String> EXCLUDED_CLAIMS = Set.of(
-        "nonce",
-        "at_hash",
-        "c_hash",
-        "access_token",
-        "refresh_token",
-        "id_token",
-        "token",
-        "password"
-    );
+  private final OAuth2BenutzerRepository oauth2BenutzerRepository;
 
-    public ViewDashboardController(
-            BenutzerRepository benutzerRepository,
-            OAuth2BenutzerRepository oauth2BenutzerRepository) {
+  /*
+   * Claims, die nicht im Dashboard angezeigt werden.
+   * Zugangsdaten und sicherheitsrelevante Protokollwerte
+   * werden grundsätzlich ausgeschlossen.
+   * 
+   * ES IST EINE DEMO ANWENDUNG, DAHER KÖNNEN UND SOLLEN DIESE WERTE AUSGEGEBEN WERDEN.
+   */
+  private static final Set< String >     EXCLUDED_CLAIMS = Set.of( "" );
 
-        this.benutzerRepository = benutzerRepository;
-        this.oauth2BenutzerRepository = oauth2BenutzerRepository;
+  //"nonce",
+  //"at_hash",
+  //"c_hash",
+  //"access_token",
+  //"refresh_token",
+  //"id_token",
+  //"token",
+  //"password"
+
+  public ViewDashboardController( BenutzerRepository benutzerRepository, OAuth2BenutzerRepository oauth2BenutzerRepository )
+  {
+    this.benutzerRepository = benutzerRepository;
+    this.oauth2BenutzerRepository = oauth2BenutzerRepository;
+  }
+
+  @GetMapping ( "/dashboard" )
+  public String dashboard( Authentication authentication, Model model )
+  {
+
+    Object principal = authentication.getPrincipal();
+
+    List< String > authorities = authentication.getAuthorities().stream().map( GrantedAuthority::getAuthority ).sorted().toList();
+
+    // Allgemeine Informationen
+
+    model.addAttribute( "username", authentication.getName() );
+    model.addAttribute( "authorities", authorities );
+    model.addAttribute( "authenticationType", "Unbekannt" );
+
+    model.addAttribute( "isJpa", false );
+    model.addAttribute( "isOidc", false );
+
+    // Authentifizierungsverfahren erkennen
+
+    if ( principal instanceof OidcUser oidcUser )
+    {
+
+      loadOidcInformation( authentication, oidcUser, model );
+
+    }
+    else if ( principal instanceof Benutzer benutzer )
+    {
+
+      loadJpaInformation( benutzer, model );
+
+    }
+    else if ( principal instanceof UserDetails userDetails )
+    {
+
+      Benutzer benutzer = benutzerRepository.findByUsername( userDetails.getUsername() ).orElse( null );
+
+      loadJpaInformation( benutzer, model );
     }
 
-    @GetMapping("/dashboard")
-    public String dashboard(
-            Authentication authentication,
-            Model model) {
+    return "dashboard";
+  }
 
-        Object principal = authentication.getPrincipal();
+  /*
+   * =====================================================
+   * JPA / LOKALE BENUTZERANMELDUNG
+   * =====================================================
+   */
 
-        List<String> authorities = authentication.getAuthorities()
-            .stream()
-            .map(GrantedAuthority::getAuthority)
-            .sorted()
-            .toList();
+  private void loadJpaInformation( Benutzer benutzer, Model model )
+  {
 
-        // Allgemeine Informationen
+    model.addAttribute( "authenticationType", "JPA / Datenbank" );
 
-        model.addAttribute("username", authentication.getName());
-        model.addAttribute("authorities", authorities);
-        model.addAttribute("authenticationType", "Unbekannt");
+    model.addAttribute( "isJpa", true );
 
-        model.addAttribute("isJpa", false);
-        model.addAttribute("isOidc", false);
-
-        // Authentifizierungsverfahren erkennen
-
-        if (principal instanceof OidcUser oidcUser) {
-
-            loadOidcInformation(authentication, oidcUser, model);
-
-        } else if (principal instanceof Benutzer benutzer) {
-
-            loadJpaInformation(benutzer, model);
-
-        } else if (principal instanceof UserDetails userDetails) {
-
-            Benutzer benutzer = benutzerRepository
-                .findByUsername(userDetails.getUsername())
-                .orElse(null);
-
-            loadJpaInformation(benutzer, model);
-        }
-
-        return "dashboard";
+    if ( benutzer == null )
+    {
+      return;
     }
 
-    /*
-     * =====================================================
-     * JPA / LOKALE BENUTZERANMELDUNG
-     * =====================================================
-     */
+    // Benutzerinformationen
 
-    private void loadJpaInformation(
-            Benutzer benutzer,
-            Model model) {
+    Map< String, Object > userData = new LinkedHashMap<>();
 
-        model.addAttribute(
-            "authenticationType",
-            "JPA / Datenbank"
-        );
+    userData.put( "id", benutzer.getId() );
+    userData.put( "username", benutzer.getUsername() );
+    userData.put( "enable", benutzer.isEnable() );
+    userData.put( "locked", benutzer.isLocked() );
 
-        model.addAttribute("isJpa", true);
+    userData.put( "accountNonExpired", benutzer.isAccountNonExpired() );
 
-        if (benutzer == null) {
-            return;
+    userData.put( "accountNonLocked", benutzer.isAccountNonLocked() );
+
+    userData.put( "credentialsNonExpired", benutzer.isCredentialsNonExpired() );
+
+    userData.put( "enabled", benutzer.isEnabled() );
+
+    model.addAttribute( "jpaUser", userData );
+
+    // Authorities einschließlich Datenbank-ID
+
+    List< Map< String, Object > > jpaAuthorities = new ArrayList<>();
+
+    if ( benutzer.getAuthorities() != null )
+    {
+
+      for ( GrantedAuthority grantedAuthority : benutzer.getAuthorities() )
+      {
+
+        if ( grantedAuthority instanceof Authority authority )
+        {
+
+          Map< String, Object > entry = new LinkedHashMap<>();
+
+          entry.put( "id", authority.getId() );
+
+          entry.put( "authority", authority.getAuthority() );
+
+          jpaAuthorities.add( entry );
         }
-
-        // Benutzerinformationen
-
-        Map<String, Object> userData = new LinkedHashMap<>();
-
-        userData.put("id", benutzer.getId());
-        userData.put("username", benutzer.getUsername());
-        userData.put("enable", benutzer.isEnable());
-        userData.put("locked", benutzer.isLocked());
-
-        userData.put(
-            "accountNonExpired",
-            benutzer.isAccountNonExpired()
-        );
-
-        userData.put(
-            "accountNonLocked",
-            benutzer.isAccountNonLocked()
-        );
-
-        userData.put(
-            "credentialsNonExpired",
-            benutzer.isCredentialsNonExpired()
-        );
-
-        userData.put(
-            "enabled",
-            benutzer.isEnabled()
-        );
-
-        model.addAttribute("jpaUser", userData);
-
-        // Authorities einschließlich Datenbank-ID
-
-        List<Map<String, Object>> jpaAuthorities =
-            new ArrayList<>();
-
-        if (benutzer.getAuthorities() != null) {
-
-            for (GrantedAuthority grantedAuthority :
-                    benutzer.getAuthorities()) {
-
-                if (grantedAuthority instanceof Authority authority) {
-
-                    Map<String, Object> entry =
-                        new LinkedHashMap<>();
-
-                    entry.put("id", authority.getId());
-
-                    entry.put(
-                        "authority",
-                        authority.getAuthority()
-                    );
-
-                    jpaAuthorities.add(entry);
-                }
-            }
-        }
-
-        model.addAttribute(
-            "jpaAuthorities",
-            jpaAuthorities
-        );
+      }
     }
 
-    /*
-     * =====================================================
-     * KEYCLOAK / OPENID CONNECT
-     * =====================================================
-     */
+    model.addAttribute( "jpaAuthorities", jpaAuthorities );
+  }
 
-    private void loadOidcInformation(
-            Authentication authentication,
-            OidcUser oidcUser,
-            Model model) {
+  /*
+   * =====================================================
+   * KEYCLOAK / OPENID CONNECT
+   * =====================================================
+   */
 
-        model.addAttribute(
-            "authenticationType",
-            "Keycloak / OpenID Connect"
-        );
+  private void loadOidcInformation( Authentication authentication, OidcUser oidcUser, Model model )
+  {
 
-        model.addAttribute("isOidc", true);
+    model.addAttribute( "authenticationType", "Keycloak / OpenID Connect" );
 
-        // Registration-ID ermitteln
+    model.addAttribute( "isOidc", true );
 
-        String registrationId = null;
+    // Registration-ID ermitteln
 
-        if (authentication instanceof OAuth2AuthenticationToken oauthToken) {
+    String registrationId = null;
 
-            registrationId =
-                oauthToken.getAuthorizedClientRegistrationId();
-        }
+    if ( authentication instanceof OAuth2AuthenticationToken oauthToken )
+    {
 
-        model.addAttribute(
-            "registrationId",
-            registrationId
-        );
-
-        // Sämtliche verfügbaren und zulässigen OIDC-Claims
-
-        Map<String, Object> claims =
-            new LinkedHashMap<>();
-
-        oidcUser.getClaims().forEach((key, value) -> {
-
-            if (value == null) {
-                return;
-            }
-
-            if (EXCLUDED_CLAIMS.contains(
-                    key.toLowerCase(Locale.ROOT))) {
-                return;
-            }
-
-            claims.put(key, value);
-        });
-
-        model.addAttribute(
-            "oidcClaims",
-            claims
-        );
-
-        // Keycloak-Realm-Rollen
-
-        List<String> realmRoles =
-            new ArrayList<>();
-
-        Object realmAccessObject =
-            oidcUser.getClaim("realm_access");
-
-        if (realmAccessObject instanceof Map<?, ?> realmAccess) {
-
-            Object rolesObject =
-                realmAccess.get("roles");
-
-            if (rolesObject instanceof Iterable<?> roles) {
-
-                for (Object role : roles) {
-
-                    if (role instanceof String roleName) {
-                        realmRoles.add(roleName);
-                    }
-                }
-            }
-        }
-
-        realmRoles.sort(String::compareTo);
-
-        model.addAttribute(
-            "realmRoles",
-            realmRoles
-        );
-
-        // Tatsächliche OIDC-Authorities
-
-        List<String> oidcAuthorities =
-            oidcUser.getAuthorities()
-                .stream()
-                .map(GrantedAuthority::getAuthority)
-                .sorted()
-                .toList();
-
-        model.addAttribute(
-            "oidcAuthorities",
-            oidcAuthorities
-        );
-
-        // OAuth2-Benutzer aus der lokalen Datenbank
-
-        if (registrationId == null ||
-                oidcUser.getSubject() == null) {
-            return;
-        }
-
-        String provider =
-            registrationId.toUpperCase(Locale.ROOT);
-
-        oauth2BenutzerRepository
-            .findByProviderAndProviderUserId(
-                provider,
-                oidcUser.getSubject()
-            )
-            .ifPresent(benutzer -> {
-
-                Map<String, Object> oauthData =
-                    new LinkedHashMap<>();
-
-                oauthData.put(
-                    "id",
-                    benutzer.getId()
-                );
-
-                oauthData.put(
-                    "provider",
-                    benutzer.getProvider()
-                );
-
-                oauthData.put(
-                    "providerUserId",
-                    benutzer.getProviderUserId()
-                );
-
-                oauthData.put(
-                    "username",
-                    benutzer.getUsername()
-                );
-
-                oauthData.put(
-                    "email",
-                    benutzer.getEmail()
-                );
-
-                oauthData.put(
-                    "firstName",
-                    benutzer.getFirstName()
-                );
-
-                oauthData.put(
-                    "lastName",
-                    benutzer.getLastName()
-                );
-
-                oauthData.put(
-                    "enabled",
-                    benutzer.isEnabled()
-                );
-
-                oauthData.put(
-                    "createdAt",
-                    benutzer.getCreatedAt()
-                );
-
-                oauthData.put(
-                    "updatedAt",
-                    benutzer.getUpdatedAt()
-                );
-
-                model.addAttribute(
-                    "oauth2User",
-                    oauthData
-                );
-            });
+      registrationId = oauthToken.getAuthorizedClientRegistrationId();
     }
+
+    model.addAttribute( "registrationId", registrationId );
+
+    // Sämtliche verfügbaren und zulässigen OIDC-Claims
+
+    Map< String, Object > claims = new LinkedHashMap<>();
+
+    oidcUser.getClaims().forEach( ( key, value ) -> {
+
+      if ( value == null )
+      {
+        return;
+      }
+
+      if ( EXCLUDED_CLAIMS.contains( key.toLowerCase( Locale.ROOT ) ) )
+      {
+        return;
+      }
+
+      claims.put( key, value );
+    } );
+
+    model.addAttribute( "oidcClaims", claims );
+
+    // Keycloak-Realm-Rollen
+
+    List< String > realmRoles = new ArrayList<>();
+
+    Object realmAccessObject = oidcUser.getClaim( "realm_access" );
+
+    if ( realmAccessObject instanceof Map< ? , ? > realmAccess )
+    {
+      Object rolesObject = realmAccess.get( "roles" );
+
+      if ( rolesObject instanceof Iterable< ? > roles )
+      {
+        for ( Object role : roles )
+        {
+          if ( role instanceof String roleName )
+          {
+            realmRoles.add( roleName );
+          }
+        }
+      }
+    }
+
+    realmRoles.sort( String::compareTo );
+
+    model.addAttribute( "realmRoles", realmRoles );
+
+    // Tatsächliche OIDC-Authorities
+
+    List< String > oidcAuthorities = oidcUser.getAuthorities().stream().map( GrantedAuthority::getAuthority ).sorted().toList();
+
+    model.addAttribute( "oidcAuthorities", oidcAuthorities );
+
+    // OAuth2-Benutzer aus der lokalen Datenbank
+
+    if ( registrationId == null || oidcUser.getSubject() == null )
+    {
+      return;
+    }
+
+    String provider = registrationId.toUpperCase( Locale.ROOT );
+
+    oauth2BenutzerRepository.findByProviderAndProviderUserId( provider, oidcUser.getSubject() ).ifPresent( benutzer -> {
+
+      Map< String, Object > oauthData = new LinkedHashMap<>();
+
+      oauthData.put( "id", benutzer.getId() );
+
+      oauthData.put( "provider", benutzer.getProvider() );
+
+      oauthData.put( "providerUserId", benutzer.getProviderUserId() );
+
+      oauthData.put( "username", benutzer.getUsername() );
+
+      oauthData.put( "email", benutzer.getEmail() );
+
+      oauthData.put( "firstName", benutzer.getFirstName() );
+
+      oauthData.put( "lastName", benutzer.getLastName() );
+
+      oauthData.put( "enabled", benutzer.isEnabled() );
+
+      oauthData.put( "createdAt", benutzer.getCreatedAt() );
+
+      oauthData.put( "updatedAt", benutzer.getUpdatedAt() );
+
+      model.addAttribute( "oauth2User", oauthData );
+    } );
+  }
 }
