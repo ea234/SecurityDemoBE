@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="de" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>JWT Demonstration</title>
+    <link rel="stylesheet" th:href="@{/css/global.css}">
+
+ 
+</head>
+
+<body>
+
+<header>
+    <h1>JWT Demonstration</h1>
+    <p>Simulation eines externen JWT Clients</p>
+</header>
+
+<a class="login-button" th:href="@{/}">
+    Zur Startseite
+</a>
+
+<main>
+
+    <section class="jwt-section">
+        <h2>1. Authentifizierung</h2>
+
+        <p>
+            Anmeldung an der REST Schnittstelle zur Anforderung
+            eines JWT.
+        </p>
+
+        <label for="username">Benutzername</label>
+        <input id="username" value="demo" autocomplete="username">
+
+        <label for="password">Passwort</label>
+        <input id="password" type="password"
+               value="demo" autocomplete="current-password">
+
+        <button type="button" onclick="requestToken()">
+            JWT anfordern
+        </button>
+
+        <p id="status"></p>
+    </section>
+
+    <section class="jwt-section" id="tokenSection" hidden>
+        <h2>2. Empfangenes JWT</h2>
+
+        <div id="token" class="jwt-token"></div>
+
+        <p>
+            Das Token besteht aus drei durch Punkte getrennten
+            Bestandteilen.
+        </p>
+    </section>
+
+    <section class="jwt-section" id="analysisSection" hidden>
+        <h2>3. JWT Analyse</h2>
+
+        <h3 class="jwt-header">Header</h3>
+        <p>
+            Der Header beschreibt den Token Typ und den
+            verwendeten Signaturalgorithmus.
+        </p>
+        <pre id="headerJson" class="jwt-json"></pre>
+
+        <h3 class="jwt-payload">Payload</h3>
+        <p>
+            Der Payload enthält die Informationen und Claims
+            des Benutzers.
+        </p>
+        <pre id="payloadJson" class="jwt-json"></pre>
+
+        <h3>Erklärung der Claims</h3>
+        <div id="claimsExplanation"></div>
+
+        <h3 class="jwt-signature">Signature</h3>
+        <p>
+            Die Signatur schützt die Integrität des Tokens.
+            Veränderungen an Header oder Payload führen bei
+            der serverseitigen Prüfung zu einem Fehler.
+        </p>
+        <pre id="signature" class="jwt-json"></pre>
+
+        <p>
+            Hinweis: Die Browseranalyse dekodiert das Token.
+            Sie überprüft nicht die kryptografische Signatur.
+        </p>
+    </section>
+
+</main>
+
+<footer>
+    SecurityDemoBE – JWT Demonstration
+</footer>
+
+<script>
+    async function requestToken() {
+
+        const status          = document.getElementById( "status"          );
+        const tokenSection    = document.getElementById( "tokenSection"    );
+        const analysisSection = document.getElementById( "analysisSection" );
+
+        tokenSection.hidden = true;
+        analysisSection.hidden = true;
+        status.className = "";
+
+        try {
+            const response = await fetch("/api/auth/login", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    username: document.getElementById("username").value,
+                    password: document.getElementById("password").value
+                })
+            });
+
+            if (!response.ok) 
+            {
+                throw new Error( "Anmeldung fehlgeschlagen. HTTP Status: " + response.status );
+            }
+
+            const result = await response.json();
+
+            document.getElementById( "token" ).textContent = result.token;
+
+            tokenSection.hidden = false;
+
+            analyseToken( result.token );
+
+            analysisSection.hidden = false;
+
+            status.textContent = "JWT erfolgreich angefordert.";
+            
+            status.className = "jwt-success";
+
+        } catch (error) {
+            status.textContent = error.message;
+            status.className = "jwt-error";
+        }
+    }
+
+    function decodeBase64Url(value) {
+
+        let base64 = value
+            .replace(/-/g, "+")
+            .replace(/_/g, "/");
+
+        while (base64.length % 4) {
+            base64 += "=";
+        }
+
+        const binary = atob(base64);
+
+        const bytes = Uint8Array.from(
+            binary,
+            character => character.charCodeAt(0)
+        );
+
+        return new TextDecoder().decode(bytes);
+    }
+
+    function analyseToken(token) {
+
+        const parts = token.split(".");
+
+        if (parts.length !== 3) {
+            throw new Error("Ungültiges JWT Format.");
+        }
+
+        const header = JSON.parse(decodeBase64Url(parts[0]));
+        const payload = JSON.parse(decodeBase64Url(parts[1]));
+
+        document.getElementById("headerJson").textContent =
+            JSON.stringify(header, null, 2);
+
+        document.getElementById("payloadJson").textContent =
+            JSON.stringify(payload, null, 2);
+
+        document.getElementById("signature").textContent = parts[2];
+
+        explainClaims(payload);
+    }
+
+    function explainClaims(payload) {
+
+        const explanations = {
+            sub: "Subject: Identifiziert den Benutzer, für den das Token ausgestellt wurde.",
+            authorities: "Authorities: Enthält die Berechtigungen und Rollen des Benutzers.",
+            iat: "Issued At: Zeitpunkt, zu dem das Token ausgestellt wurde.",
+            exp: "Expiration: Zeitpunkt, ab dem das Token nicht mehr gültig ist.",
+            iss: "Issuer: Aussteller des Tokens.",
+            aud: "Audience: Vorgesehener Empfänger des Tokens.",
+            jti: "JWT ID: Eindeutige Kennung des Tokens."
+        };
+
+        const container = document.getElementById("claimsExplanation");
+
+        container.replaceChildren();
+
+        Object.entries(payload).forEach( ([key, value]) => {
+
+            const paragraph = document.createElement("p");
+            const date = ["iat", "exp", "nbf"].includes(key)
+                && typeof value === "number"
+                ? " (" + new Date(value * 1000).toLocaleString("de-DE") + ")"
+                : "";
+
+            paragraph.textContent =
+                key + ": " +
+                (explanations[key] || "Individueller Claim.") +
+                " Wert: " + JSON.stringify(value) + date;
+
+            container.appendChild(paragraph);
+        });
+    }
+</script>
+
+</body>
+</html>

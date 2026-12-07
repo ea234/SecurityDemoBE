@@ -43,10 +43,17 @@ public class JpaSecurityConfig {
             ClientRegistrationRepository clientRegistrationRepository)
             throws Exception {
 
-        http
+        http.csrf(csrf -> csrf
+            .ignoringRequestMatchers(
+                "/h2/**",
+                "/api/auth/login"
+            )
+        )
         .authorizeHttpRequests(auth -> auth
             .requestMatchers(
                 "/",
+                "/jwt",
+                "/api/auth/login",
                 "/error",
                 "/keycloak/login",
                 "/css/**",

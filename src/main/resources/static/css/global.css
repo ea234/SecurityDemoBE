@@ -341,3 +341,68 @@ footer {
     cursor: not-allowed;
     opacity: 0.8;
 }
+
+
+
+
+
+
+.jwt-section {
+     margin: 20px 0;
+     padding: 20px;
+     border: 1px solid #ccc;
+     border-radius: 8px;
+ }
+
+ .jwt-section input {
+     display: block;
+     width: 100%;
+     max-width: 400px;
+     padding: 10px;
+     margin: 8px 0 15px;
+ }
+
+ .jwt-section button {
+     padding: 10px 18px;
+     cursor: pointer;
+ }
+
+ .jwt-token {
+     overflow-wrap: anywhere;
+     padding: 15px;
+     background: #eee;
+     border-radius: 5px;
+     font-family: monospace;
+ }
+
+ .jwt-header {
+     color: #b45309;
+ }
+
+ .jwt-payload {
+     color: #15803d;
+ }
+
+ .jwt-signature {
+     color: #2563eb;
+ }
+
+ .jwt-json {
+     padding: 15px;
+     overflow-wrap: anywhere;
+     background: #eee;
+     border-radius: 5px;
+     white-space: pre-wrap;
+ }
+
+ .jwt-error {
+     color: #b91c1c;
+ }
+
+ .jwt-success {
+     color: #15803d;
+ }
+
+ [hidden] {
+     display: none !important;
+ }
