@@ -48,6 +48,7 @@ public class JpaSecurityConfig {
             .requestMatchers(
                 "/",
                 "/error",
+                "/keycloak/login",
                 "/css/**",
                 "/js/**",
                 "/images/**",

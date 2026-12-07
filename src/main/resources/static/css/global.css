@@ -299,3 +299,45 @@ footer {
         font-size: 12px;
     }
 }
+
+
+/* =========================================
+   EXTERNAL SERVICE STATUS
+   ========================================= */
+
+.service-status {
+    padding: 14px;
+    margin-top: 15px;
+    border-radius: 6px;
+    border: 1px solid;
+}
+
+.service-status strong {
+    display: block;
+    margin-bottom: 5px;
+}
+
+.service-status p {
+    min-height: auto;
+    margin: 5px 0;
+    font-size: 14px;
+}
+
+.service-status-online {
+    background: #eaf7ee;
+    border-color: #a8d8b5;
+    color: #246b38;
+}
+
+.service-status-offline {
+    background: #fff3e8;
+    border-color: #efc49b;
+    color: #925018;
+}
+
+.login-button-disabled {
+    background: #aab2bc;
+    color: #ffffff;
+    cursor: not-allowed;
+    opacity: 0.8;
+}

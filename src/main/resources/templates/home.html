@@ -9,7 +9,6 @@
     <title>SecurityDemoBE - Spring Security</title>
 
     <link rel="stylesheet" th:href="@{/css/global.css}">
-
 </head>
 
 <body>
@@ -33,7 +32,9 @@
 
         <section class="login-container">
 
+            <!-- Lokale Anmeldung -->
             <article class="login-card">
+
                 <h3>Lokale Anmeldung</h3>
 
                 <p>
@@ -45,21 +46,76 @@
                 <a class="login-button" th:href="@{/login}">
                     Mit lokalem Benutzerkonto anmelden
                 </a>
+
             </article>
 
+            <!-- Keycloak / OpenID Connect -->
             <article class="login-card">
+
                 <h3>Keycloak / OpenID Connect</h3>
 
-                <p>
-                    Authentifizierung über einen externen Identity Provider.
-                    Die Anmeldung erfolgt über OAuth2 und
-                    OpenID Connect mit Keycloak.
-                </p>
+                <!-- Anmeldung fehlgeschlagen -->
+                <div th:if="${keycloakUnavailable}"
+                     class="service-status service-status-offline">
 
-                <a class="login-button"
-                   th:href="@{/oauth2/authorization/keycloak}">
+                    <strong>Anmeldung fehlgeschlagen</strong>
+
+                    <p>
+                        Keycloak ist nicht mehr erreichbar.
+                        Die Anmeldung konnte nicht gestartet werden.
+                        Bitte später erneut versuchen.
+                    </p>
+
+                </div>
+
+                <!-- Keycloak verfügbar -->
+                <div th:if="${!keycloakUnavailable && keycloakAvailable}"
+                     class="service-status service-status-online">
+
+                    <strong>Keycloak erreichbar</strong>
+
+                    <p>
+                        Der externe Identity Provider ist verfügbar.
+                        Die Anmeldung kann verwendet werden.
+                    </p>
+
+                </div>
+
+                <!-- Keycloak nicht verfügbar -->
+                <div th:if="${!keycloakUnavailable && !keycloakAvailable}"
+                     class="service-status service-status-offline">
+
+                    <strong>Keycloak nicht erreichbar</strong>
+
+                    <p>
+                        Der externe Anmeldedienst ist momentan nicht
+                        verfügbar. Eine Anmeldung über Keycloak
+                        ist derzeit nicht möglich.
+                    </p>
+
+                    <p>
+                        Die lokale Anmeldung steht weiterhin zur Verfügung.
+                    </p>
+
+                </div>
+
+                <!-- Keycloak Login -->
+                <a th:if="${keycloakAvailable}"
+                   class="login-button"
+                   th:href="@{/keycloak/login}">
+
                     Anmeldung über Keycloak
+
                 </a>
+
+                <!-- Deaktivierter Login -->
+                <span th:unless="${keycloakAvailable}"
+                      class="login-button login-button-disabled">
+
+                    Anmeldung derzeit nicht verfügbar
+
+                </span>
+
             </article>
 
         </section>
